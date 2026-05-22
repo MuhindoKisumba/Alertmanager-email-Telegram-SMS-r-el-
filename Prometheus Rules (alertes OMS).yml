@@ -1,0 +1,75 @@
+groups:
+
+############################################################
+# OMS ALERTS
+############################################################
+
+- name: oms_alerts
+
+  rules:
+
+  ##########################################################
+  # EPIDEMIC SPIKE
+  ##########################################################
+
+  - alert: EpidemicSpike
+
+    expr: increase(cas_total[1m]) > 100
+
+    for: 10s
+
+    labels:
+      severity: critical
+      region: goma
+
+    annotations:
+
+      summary: "Explosion des cas"
+
+      description: |
+        Augmentation brutale des cas
+        détectée dans la région.
+
+  ##########################################################
+  # HIGH TEMPERATURE
+  ##########################################################
+
+  - alert: HighTemperature
+
+    expr: temperature > 35
+
+    for: 20s
+
+    labels:
+      severity: warning
+      region: goma
+
+    annotations:
+
+      summary: "Température critique"
+
+      description: |
+        Température favorable
+        à la propagation.
+
+  ##########################################################
+  # API DOWN
+  ##########################################################
+
+  - alert: APIDown
+
+    expr: up{job="api"} == 0
+
+    for: 5s
+
+    labels:
+      severity: critical
+      region: infrastructure
+
+    annotations:
+
+      summary: "API indisponible"
+
+      description: |
+        Le service API OMS
+        ne répond plus.

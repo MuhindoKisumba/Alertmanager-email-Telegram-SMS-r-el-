@@ -1,0 +1,67 @@
+version: '3.9'
+
+services:
+
+  ##########################################################
+  # ALERTMANAGER
+  ##########################################################
+
+  alertmanager:
+
+    image: prom/alertmanager
+
+    container_name: alertmanager_epi
+
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml
+
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+
+    ports:
+      - "9093:9093"
+
+  ##########################################################
+  # PROMETHEUS
+  ##########################################################
+
+  prometheus:
+
+    image: prom/prometheus
+
+    container_name: prometheus_epi
+
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+
+    ports:
+      - "9090:9090"
+
+    depends_on:
+      - alertmanager
+
+  ##########################################################
+  # GRAFANA
+  ##########################################################
+
+  grafana:
+
+    image: grafana/grafana
+
+    container_name: grafana_epi
+
+    ports:
+      - "3000:3000"
+
+  ##########################################################
+  # SMS GATEWAY API
+  ##########################################################
+
+  sms-gateway:
+
+    build: ./sms-gateway
+
+    container_name: sms_gateway_epi
+
+    ports:
+      - "5000:5000"

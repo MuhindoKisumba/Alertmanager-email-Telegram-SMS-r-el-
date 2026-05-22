@@ -1,0 +1,144 @@
+############################################################
+# ALERTMANAGER CONFIGURATION COMPLETE
+# EMAIL + TELEGRAM + SMS WEBHOOK
+############################################################
+
+global:
+
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'alert@oms-rdc.org'
+  smtp_auth_username: 'alert@oms-rdc.org'
+  smtp_auth_password: 'APP_PASSWORD'
+  smtp_require_tls: true
+
+############################################################
+# ROUTING
+############################################################
+
+route:
+
+  receiver: 'default'
+
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1m
+
+  routes:
+
+    ########################################################
+    # CRITICAL ALERTS
+    ########################################################
+
+    - match:
+        severity: critical
+
+      receiver: 'critical-team'
+
+    ########################################################
+    # WARNING ALERTS
+    ########################################################
+
+    - match:
+        severity: warning
+
+      receiver: 'warning-team'
+
+############################################################
+# RECEIVERS
+############################################################
+
+receivers:
+
+############################################################
+# DEFAULT
+############################################################
+
+- name: 'default'
+
+  email_configs:
+
+    - to: 'soc@oms-rdc.org'
+
+      send_resolved: true
+
+############################################################
+# CRITICAL TEAM
+############################################################
+
+- name: 'critical-team'
+
+  ##########################################################
+  # EMAIL
+  ##########################################################
+
+  email_configs:
+
+    - to: 'critical@oms-rdc.org'
+
+      send_resolved: true
+
+      headers:
+        subject: '[CRITICAL] OMS RDC ALERT'
+
+  ##########################################################
+  # TELEGRAM
+  ##########################################################
+
+  telegram_configs:
+
+    - bot_token: 'TELEGRAM_BOT_TOKEN'
+
+      chat_id: 123456789
+
+      parse_mode: 'HTML'
+
+      message: |
+         <b>ALERTE CRITIQUE OMS RDC</b>
+
+         Région: {{ .CommonLabels.region }}
+
+         Alerte: {{ .CommonAnnotations.summary }}
+
+         Description:
+        {{ .CommonAnnotations.description }}
+
+         Sévérité:
+        {{ .CommonLabels.severity }}
+
+  ##########################################################
+  # SMS WEBHOOK
+  ##########################################################
+
+  webhook_configs:
+
+    - url: 'http://sms-gateway:5000/send'
+
+      send_resolved: true
+
+############################################################
+# WARNING TEAM
+############################################################
+
+- name: 'warning-team'
+
+  email_configs:
+
+    - to: 'warning@oms-rdc.org'
+
+      send_resolved: true
+
+############################################################
+# INHIBITIONS
+############################################################
+
+inhibit_rules:
+
+- source_match:
+    severity: 'critical'
+
+  target_match:
+    severity: 'warning'
+
+  equal:
+    - alertname
+    - region
